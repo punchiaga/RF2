@@ -1,0 +1,81 @@
+(config_location: Optional[str] = None, model_name: Optional[str] = None, catalog: Optional[str] = None) -> None
+    def __init__(self, config_location: Optional[str] = None, model_name: Optional[str] = None, catalog: Optional[str] = None) -> None:
+        # Default to a sane location for the location
+        if config_location is None:
+            self.config_location = "../../config"
+        else:
+            self.config_location = config_location
+        
+        self.load_use_case_metadata(self.config_location)
+        
+        assert hasattr(self, "_usecase_config"), "A raw configuration dictionary has not been attached"
+        # assert hasattr(self, "_model_config"), "A raw configuration dictionary has not been attached"
+        
+        
+        # Expose all relevant fields.  
+        self.use_case_name = self._usecase_config['use_case_name']
+        self.cleaned_use_case_name = self.use_case_name.replace(" ","_").replace("-","_").lower()
+        self.team = self._usecase_config['business_team']
+        self.subteam = self._usecase_config['business_sub_team']
+        self.bu = self._usecase_config['business_unit']
+        self.model_output_schema = self._usecase_config['model_output_schema']
+        self.data_schema = self._usecase_config['data_schema']
+
+        # Read and workspace related fields if exists
+         # Allow override of catalog if doesn't exist
+        if catalog is not None:
+            self.catalog = catalog
+        else:
+            try:
+                self._workspace_config = self.read_config_from_json(os.path.join("/Workspace/ml","ml_workspace.json"))
+                self.catalog = self._workspace_config['default_catalog']
+                _logger.info("Workspace configuration loaded")
+            except:
+                _logger.error("No workspace configuration found")
+                self._workspace_config = None
+                raise AttributeError("Need either a workspace config with `default_catalog` or manually to provide via parameter")
+
+        # Allow for loading use case only if specified
+        if not model_name is None:
+            self.model_name = model_name
+            self.load_model_metadata(self.config_location, self.model_name)
+
+            self.model_name = self._model_config['model_name']
+            self.description = self._model_config['model_description']
+            self.version = self._model_config['version']
+            self.cleaned_model_name = self.model_name.replace("-","_").lower()
+            self.cleaned_full_name = f"{self.cleaned_use_case_name}_{self.cleaned_model_name}"
+            # Only set model_location if a catalog is available.  This is where the model should be stored in UC
+            if hasattr(self, 'catalog'):
+                self.model_location = f"{self.catalog}.{self.model_output_schema}.{self.cleaned_model_name}"
+            else:
+                _logger.warning("WARNING:  Model location not set because the catalog is not set.")
+            self.model_extra_args = self._model_config['extra_args']
+            _logger.info(f"Model name {self.model_name} loaded")
+        else:
+            _logger.warning("WARNING: Only use case configuration loaded so some fields will be None.  Supply model_name to load a specific model")
+            self._model_config = None
+            
+        
+        # Create a prefix to use on objects
+        prefix_cols = [
+            self.bu.lower(),
+            self.team.lower().replace(" ","_")
+        ]
+        self.prefix_team =  "-".join(prefix_cols)
+        if self.subteam != "":
+            self.prefix_subteam = "-".join(prefix_cols + [self.subteam.lower().replace(" ","_")])
+        else:
+            self.prefix_subteam = None
+
+        # Return some paths
+        # NB: This is specific to non-UC workspaces and should be changed to derive from self.prefix_team or sub-team
+        self.model_output_schema = self._usecase_config['model_output_schema']
+        self.data_schema = self._usecase_config['data_schema']
+        if 'deidentification_config' in self._usecase_config:
+            try:
+                self.deidentification_context = DeidentContext(**self._usecase_config['deidentification_config'])
+            except:
+                _logger.warning("Could not load deidentification config, appears is invalid")
+        else:
+            _logger.warning("No deidentification config found in use case config")
