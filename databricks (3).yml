@@ -1,0 +1,53 @@
+bundle:
+  name: hi_customer_churn
+include:
+  - ./resources/databricks-targets.yml
+  - ./resources/ml_clusters.yml
+  - ./resources/jobs/*.yml
+variables:
+  cluster_name: 
+    default: edp-prod-cluster-hi-drp-datalabs-dp-shared
+  use_case:
+    default: churn
+  bu_area: 
+    default: hi_drp_customer_churn
+  lakehouse_catalog:
+    default: bdp4_prod_lh
+  fs_catalog:
+    default: bdp4_prod_lh
+  fs_schema:
+    default: ml_hi_feature_store
+  ml_catalog:
+    default: bdp4_prod_ml_build
+  ml_schema:
+    default: hi_customer_churn_data
+  warehouse_id:
+    default: 84e95b3a0590818b
+  framework-path:
+    default: /Workspace/deploy/system/bupa_ml_framework/prod
+  hi_feature_store_base_path:
+    default: /Workspace/deploy/system/bupa_hi_feature_store/prod/files/src
+  user_prefix:
+    default: ${workspace.current_user.short_name}
+  job_permissions:
+    type: complex
+    default:
+    - level: CAN_MANAGE
+      group_name: RES-CLD-BDP4-PRD-MLOPS-ADMIN
+    - level: CAN_MANAGE
+      group_name: RES-CLD-BDP4-PRD-HI-DRP-Datalabs-Confidential
+  tags:
+    type: complex
+    default:
+      Application: Sherlock - BDP4
+      MLOps: ML Model Inference
+      Stream: Big Data Platform
+      BU: HI
+      business_keywords: HI|Churn|Drop|Switch
+      team: DRP
+      subteam: N/A
+      use_case: churn
+sync:
+  exclude:
+    - "tests/*"
+    - "azure-*.yml"
