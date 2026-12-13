@@ -1,0 +1,74 @@
+targets:
+  local:
+    default: true
+    mode: development
+    workspace:
+      host: https://adb-7405615686086471.11.azuredatabricks.net
+      root_path: /Users/${workspace.current_user.userName}/.bundle/${bundle.name}
+    variables:
+      ml_env_tag: build  
+
+  build:
+    workspace:
+      host: https://adb-7405615686086471.11.azuredatabricks.net
+      root_path: /ml/bundles/${bundle.name}
+      file_path: /ml/models/${bundle.name}
+    variables:
+      user_prefix: ""
+      framework-path: /Workspace/ml/framework/bupa_ml_framework
+      job_permissions:
+        - level: CAN_MANAGE
+          group_name: RES-CLD-BDP4-PRD-MLOPS-ADMIN
+        - level: CAN_MANAGE
+          group_name: <Your-AAD-Group>
+
+  deploy:
+    workspace:
+      host: https://adb-7405612777553651.11.azuredatabricks.net
+      root_path: /ml/bundles/${bundle.name}
+      file_path: /ml/models/${bundle.name}
+    variables:
+      ml_catalog: bdp4_prod_ml_deploy
+      warehouse_id: 2cafa01605347983
+      framework-path: /Workspace/ml/framework/bupa_ml_framework
+      hi_feature_store_base_path: /Workspace/ml/featurestores/bupa_hi_feature_store/src
+      schedule_pause_status: UNPAUSED
+      user_prefix: ""
+      cluster_name: edp-prod-cluster-uc-ml-01
+      job_permissions:
+        - level: CAN_MANAGE
+          group_name: RES-CLD-BDP4-PRD-MLOPS-ADMIN
+        - level: CAN_VIEW
+          group_name: <Your-AAD-Group>
+
+  dev:
+    workspace:
+      host: https://adb-7405618868828246.6.azuredatabricks.net
+      root_path: /ml/bundles/${bundle.name}
+      file_path: /ml/models/${bundle.name}
+    variables:
+      cluster_name: edp-dev-cluster-uc-ml-01
+      ml_catalog: bdp4_dev_lh
+      fs_catalog: bdp4_dev_lh
+      ml_schema: ml_hi_feature_store
+      user_prefix: ""
+      job_cluster_shared_mode_policy_id: 0016BC43C1FF0205
+      job_permissions:
+      - level: CAN_MANAGE
+        group_name: RES-CLD-BDP4-PRD-MLOPS-ADMIN
+      
+  dev_local:
+    mode: development
+    workspace:
+      host: https://adb-7405618868828246.6.azuredatabricks.net
+      root_path: /Users/${workspace.current_user.userName}/.bundle/${bundle.name}
+    variables:
+      cluster_name: edp-dev-cluster-uc-ml-01
+      ml_catalog: bdp4_dev_lh
+      fs_catalog: bdp4_dev_lh
+      ml_schema: ml_hi_feature_store_dev
+      user_prefix: ${workspace.current_user.userName}
+      job_cluster_shared_mode_policy_id: 0016BC43C1FF0205
+      job_permissions:
+      - level: CAN_MANAGE
+        group_name: RES-CLD-BDP4-PRD-MLOPS-ADMIN
