@@ -1,0 +1,12 @@
+Rules:
+
+Do not invent logic, requirements, assumptions, columns, or business rules.
+Keep the existing processing flow and structure wherever possible, if no refactoring.
+Make only the minimum changes necessary to achieve the requested refactor.
+Do not change existing parameters, filters, calculations, model settings, schemas, or business logic unless they are directly responsible for the requested change.
+Before changing something, trace how the existing code uses it. Do not “improve” code based on assumptions.
+If something looks unusual but is valid, leave it alone.
+Do not add unnecessary abstractions, helper functions, fallback logic, defensive checks, comments, logging, or configuration.
+Do not silently fix unrelated issues.
+If the requested change cannot be made safely without changing existing behaviour, flag the issue instead of inventing a solution.
+The final code must be runnable. Check variable names, dependencies, execution order, schemas/types, and references across cells/functions.
