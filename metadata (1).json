@@ -1,0 +1,34 @@
+{
+    "use_case_name": "<use_case_name>",
+    "use_case_description": "<use_case_description>",
+    "business_keywords": [
+        "<business_keyword_1>",
+        "<business_keyword_2>"
+    ],
+    "business_unit": "<business_unit>",
+    "business_team": "<business_team>",
+    "business_sub_team": "<business_sub_team>",
+    "team_email": "<team_email>",
+    "owner_data_scientist": "<owner_data_scientist>",
+    "owner_mail": "<owner_mail>",
+    "approver_email": "<approver_email>",
+    "business_sponsors": [
+        "<business_sponsor_email>"
+    ],
+    "governance_notifications": [
+        "<governance_notification_email>"
+    ],
+    "models": [
+        "<model_name_1>",
+        "<model_name_2>"
+    ],
+    "data_schema": "<data_schema>",
+    "model_output_schema": "<score_schema>",
+    "deidentification_config": {
+        "pepper_scope_name": "<pepper_secret_scope_name>",
+        "encryption_scope_name": "<encryption_secret_scope_name>",
+        "pepper_key_name": "<pepper_key_name>",
+        "encryption_key_name": "<encryption_key_name>"
+    }
+}
+ 
