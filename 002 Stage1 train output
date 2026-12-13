@@ -1,0 +1,51 @@
+[I 2026-12-13 12:39:58,843] Trial 0 finished with value: 0.3521421872107942 and parameters: {'n_estimators': 700, 'max_depth': 8, 'learning_rate': 0.08659969709057025, 'min_child_weight': 4.993292420985183, 'subsample': 0.6890046601106091, 'colsample_bytree': 0.5967983561008608, 'gamma': 0.03485016730091967, 'reg_alpha': 1.3126466040849092, 'reg_lambda': 2.1224530258350596}. Best is trial 0 with value: 0.3521421872107942.
+[I 2026-12-13 13:08:36,564] Trial 1 finished with value: 0.33884940061084506 and parameters: {'n_estimators': 900, 'max_depth': 5, 'learning_rate': 0.09849549260809973, 'min_child_weight': 6.162213204002109, 'subsample': 0.703084777669569, 'colsample_bytree': 0.6045474901621302, 'gamma': 0.11004270591206029, 'reg_alpha': 0.5259391401433527, 'reg_lambda': 1.9544641495909234}. Best is trial 0 with value: 0.3521421872107942.
+[I 2026-12-13 13:30:46,786] Trial 2 finished with value: 0.3444059399844698 and parameters: {'n_estimators': 700, 'max_depth': 6, 'learning_rate': 0.08059264473611898, 'min_child_weight': 2.6974693032602093, 'subsample': 0.7230361621338046, 'colsample_bytree': 0.6599085529881076, 'gamma': 0.27364199053022153, 'reg_alpha': 1.199246345950219, 'reg_lambda': 1.2392823207483916}. Best is trial 0 with value: 0.3521421872107942.
+[I 2026-12-13 13:56:20,766] Trial 3 finished with value: 0.34567569023621747 and parameters: {'n_estimators': 800, 'max_depth': 7, 'learning_rate': 0.05232252063599989, 'min_child_weight': 5.037724259507192, 'subsample': 0.6926310309218229, 'colsample_bytree': 0.5695154778955839, 'gamma': 0.5693313223519999, 'reg_alpha': 1.4518848463043832, 'reg_lambda': 2.578474165856215}. Best is trial 0 with value: 0.3521421872107942.
+[I 2026-12-13 14:15:25,286] Trial 4 finished with value: 0.3357185622473271 and parameters: {'n_estimators': 600, 'max_depth': 5, 'learning_rate': 0.08421165132560784, 'min_child_weight': 4.200762468698007, 'subsample': 0.6805095587111947, 'colsample_bytree': 0.6985530730333811, 'gamma': 0.020633112669131037, 'reg_alpha': 1.3730485629102949, 'reg_lambda': 1.3693159595200373}. Best is trial 0 with value: 0.3521421872107942.
+[I 2026-12-13 14:40:51,358] Trial 5 finished with value: 0.34698481417129945 and parameters: {'n_estimators': 800, 'max_depth': 6, 'learning_rate': 0.07600340105889054, 'min_child_weight': 4.733551396716399, 'subsample': 0.6962136138813818, 'colsample_bytree': 0.8408753883293676, 'gamma': 0.4650796940166687, 'reg_alpha': 1.4152985181898647, 'reg_lambda': 2.7686201709408276}. Best is trial 0 with value: 0.3521421872107942.
+[I 2026-12-13 15:06:40,113] Trial 6 finished with value: 0.35010786406922795 and parameters: {'n_estimators': 800, 'max_depth': 8, 'learning_rate': 0.05442462510259598, 'min_child_weight': 2.979914312095726, 'subsample': 0.6613068222276346, 'colsample_bytree': 0.6475990992289793, 'gamma': 0.2332063738136892, 'reg_alpha': 0.47988864448345425, 'reg_lambda': 2.6232225201342447}. Best is trial 0 with value: 0.3521421872107942.
+[I 2026-12-13 15:28:56,866] Trial 7 finished with value: 0.3428610067765888 and parameters: {'n_estimators': 700, 'max_depth': 6, 'learning_rate': 0.07713480415791243, 'min_child_weight': 2.704621124873813, 'subsample': 0.8505492451885099, 'colsample_bytree': 0.5723651931039313, 'gamma': 0.5921321619603104, 'reg_alpha': 1.1811426770153204, 'reg_lambda': 1.2371744993751794}. Best is trial 0 with value: 0.3521421872107942.
+[I 2026-12-13 15:45:01,245] Trial 8 finished with value: 0.35120171936698696 and parameters: {'n_estimators': 500, 'max_depth': 8, 'learning_rate': 0.08534286719238085, 'min_child_weight': 5.645035840204937, 'subsample': 0.8428175866714864, 'colsample_bytree': 0.5722133955202271, 'gamma': 0.21507943712656355, 'reg_alpha': 0.26221668333518156, 'reg_lambda': 2.6988275369263057}. Best is trial 0 with value: 0.3521421872107942.
+[I 2026-12-13 16:10:40,716] Trial 9 finished with value: 0.34261722108844944 and parameters: {'n_estimators': 800, 'max_depth': 6, 'learning_rate': 0.05317791751430118, 'min_child_weight': 3.554911608578311, 'subsample': 0.7312958305066868, 'colsample_bytree': 0.7688818535014192, 'gamma': 0.38253448281312785, 'reg_alpha': 1.3420978396068572, 'reg_lambda': 1.8388728353562886}. Best is trial 0 with value: 0.3521421872107942.
+[I 2026-12-13 16:42:32,557] Trial 10 finished with value: 0.35390664413627565 and parameters: {'n_estimators': 1000, 'max_depth': 7, 'learning_rate': 0.06538471057251313, 'min_child_weight': 6.661451709558936, 'subsample': 0.7803350029656754, 'colsample_bytree': 0.7570741220707436, 'gamma': 0.009086542261654125, 'reg_alpha': 0.9727271260812517, 'reg_lambda': 2.0552053027397035}. Best is trial 10 with value: 0.35390664413627565.
+[I 2026-12-13 17:14:32,980] Trial 11 finished with value: 0.35430896333575257 and parameters: {'n_estimators': 1000, 'max_depth': 7, 'learning_rate': 0.06417110672922191, 'min_child_weight': 6.8066938572173274, 'subsample': 0.7902266754539218, 'colsample_bytree': 0.7608097698273997, 'gamma': 0.006613436099087372, 'reg_alpha': 0.9026073687117208, 'reg_lambda': 2.1017039990461317}. Best is trial 11 with value: 0.35430896333575257.
+[I 2026-12-13 17:46:24,183] Trial 12 finished with value: 0.35503668730356636 and parameters: {'n_estimators': 1000, 'max_depth': 7, 'learning_rate': 0.0643756569198846, 'min_child_weight': 6.993806536575129, 'subsample': 0.7815062527992997, 'colsample_bytree': 0.765323794530997, 'gamma': 0.12708641401493576, 'reg_alpha': 0.8613647501614471, 'reg_lambda': 2.188743637147528}. Best is trial 12 with value: 0.35503668730356636.
+[I 2026-12-13 18:18:22,646] Trial 13 finished with value: 0.35522023113196904 and parameters: {'n_estimators': 1000, 'max_depth': 7, 'learning_rate': 0.0649937604616254, 'min_child_weight': 6.996812193207758, 'subsample': 0.7972649831303735, 'colsample_bytree': 0.7808149281347903, 'gamma': 0.1449329597882038, 'reg_alpha': 0.8440770624855205, 'reg_lambda': 2.325209645350197}. Best is trial 13 with value: 0.35522023113196904.
+[I 2026-12-13 18:50:13,002] Trial 14 finished with value: 0.3565769654570888 and parameters: {'n_estimators': 1000, 'max_depth': 7, 'learning_rate': 0.06756627421089204, 'min_child_weight': 5.9276335449311786, 'subsample': 0.8990711181056488, 'colsample_bytree': 0.8201167132268611, 'gamma': 0.15208170549241162, 'reg_alpha': 0.6938409721114891, 'reg_lambda': 2.3508395817233243}. Best is trial 14 with value: 0.3565769654570888.
+Test batch 1/10: 20,370 rows
+Test batch 2/10: 20,488 rows
+Test batch 3/10: 20,420 rows
+Test batch 4/10: 20,057 rows
+Test batch 5/10: 20,363 rows
+Test batch 6/10: 20,533 rows
+Test batch 7/10: 20,235 rows
+Test batch 8/10: 20,206 rows
+Test batch 9/10: 20,017 rows
+Test batch 10/10: 20,557 rows
+🔗 View Logged Model at: https://adb-3128851484971204.4.azuredatabricks.net/ml/experiments/1940469059097329/models/m-514e078f73ab4b67af9970bd863c8aa6?o=3128851484971204
+2026/12/13 18:52:45 INFO mlflow.pyfunc: Validating input example against model signature
+
+WARNING:urllib3.connectionpool:Connection pool is full, discarding connection: bmbstdragrshct106.dfs.core.windows.net. Connection pool size: 10
+🔗 Created version '1' of model 'bdp4_prod_ml_build.hi_customer_right_fit_cover_data.hi_right_fit_cover_uncalibrated': https://adb-3128851484971204.4.azuredatabricks.net/explore/data/models/bdp4_prod_ml_build/hi_customer_right_fit_cover_data/hi_right_fit_cover_uncalibrated/version/1?o=3128851484971204
+{
+  "main_run_id": "ee3243e5d1ef42fe8e985945c85bc831",
+  "final_model_uri": "models:/m-514e078f73ab4b67af9970bd863c8aa6",
+  "baseline_validation_pr_auc": 0.2886511877695858,
+  "hpo_best_validation_pr_auc": 0.3565769654570888,
+  "selected_validation_pr_auc": 0.3565769654570888,
+  "selected_n_estimators": 987,
+  "top_total_gain_feature": "policy_premium_paid_cy_q3",
+  "top_shap_feature": "policy_family_type",
+  "selected_probability_method": "stage1",
+  "stage2_required": false,
+  "test_pr_auc": 0.35398286489195985,
+  "test_roc_auc": 0.7435606812476339,
+  "test_corrected_brier": 0.09820202448260526,
+  "test_corrected_log_loss": 0.3330099668282443,
+  "reload_max_probability_error": 0.0,
+  "post_test_tuning_permitted": false,
+  "execution_runtime_minutes": 395.79049890791663,
+  "registered_model_name": "bdp4_prod_ml_build.hi_customer_right_fit_cover_data.hi_right_fit_cover_uncalibrated",
+  "registered_model_version": "1"
+}
