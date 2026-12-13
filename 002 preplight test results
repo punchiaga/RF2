@@ -1,0 +1,33 @@
+Stage 1 verified models:/bdp4_prod_ml_build.hi_customer_right_fit_cover_data.hi_right_fit_cover_uncalibrated/1 ee3243e5d1ef42fe8e985945c85bc831
+Manifest bdp4_prod_ml_build.hi_customer_right_fit_cover_data.rfc_training_20261119034822_unique_policy_manifest
+Candidate monthly source bdp4_prod_ml_build.hi_customer_right_fit_cover_data.rfc_training_20261119034822_test_3_NS_v2
+
+{
+  "rows": 1993534,
+  "policies": 182888,
+  "policy_months": 1993534,
+  "invalid": 0,
+  "rate": 0.031637283337028616,
+  "first": "2025-01-31 23:59:00",
+  "last": "2025-12-31 23:59:00"
+}
++-------+------+---------+--------------------+
+|month  |rows  |positives|observed_rate       |
++-------+------+---------+--------------------+
+|2025-01|164771|6352     |0.03855047308082126 |
+|2025-02|165177|6420     |0.03886739679253165 |
+|2025-03|165342|5462     |0.03303455867232766 |
+|2025-04|165474|5410     |0.03269395796318455 |
+|2025-05|165488|5251     |0.03173039737020207 |
+|2025-06|165705|5021     |0.03030083582269696 |
+|2025-07|166187|4756     |0.028618363650586388|
+|2025-08|166469|4394     |0.026395304831530193|
+|2025-09|166850|4467     |0.026772550194785735|
+|2025-10|167174|4744     |0.028377618529197124|
+|2025-11|167335|5058     |0.030226790569815042|
+|2025-12|167562|5735     |0.03422613719100989 |
++-------+------+---------+--------------------+
+
+/databricks/spark/python/pyspark/sql/pandas/utils.py:117: UserWarning: The conversion of DecimalType columns is inefficient and may take a long time. Column names: [policy_premium_paid_cy_q3, policy_premium_paid_cy, policy_premium_paid_cy_q2, policy_premium_paid_cy_q1, policy_annual_base_rate_amt, policy_premium_paid_py_q4, policy_is_hosp_prod_excess_amt, policy_is_hosp_prod_rank, policy_premium_paid_py, policy_anc_avg_outofpocket_per_claim_24_month, policy_max_prev_anc_benefit_24_month, policy_is_ancl_prod_rank, policy_total_prev_anc_outofpocket_24_month, policy_anc_avg_outofpocket_per_claim_12_month, policy_total_prev_anc_outofpocket_6_month, policy_min_prev_anc_outofpocket_24_month, policy_total_prev_anc_outofpocket_12_month, policy_anc_outofpocket_to_spend_ratio_6_month, policy_anc_outofpocket_to_benefit_ratio_24_month, policy_anc_outofpocket_to_spend_ratio_24_month, policy_anc_outofpocket_to_benefit_ratio_12_month, policy_anc_outofpocket_to_spend_ratio_12_month, policy_avg_prev_anc_outofpocket_24_month, policy_fund_number, policy_avg_prev_anc_outofpocket_12_month] If those columns are not necessary, you may consider dropping them or converting to primitive types before the conversion.
+  warnings.warn(
+PASS 1000 Validation predictions. Stage 2 input is stage1_probability.
