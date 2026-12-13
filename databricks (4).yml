@@ -1,0 +1,63 @@
+bundle:
+  name: Sample_template # <unit>_<team>_<use_case>
+include:
+- ./resources/databricks-targets.yml
+- ./resources/jobs/*.yml
+- ./resources/ml_clusters.yml
+variables:
+  cluster_name:
+    default: "edp-prod-cluster-uc-ml-01"
+  use_case:
+    default: "<use_case>"
+  bu_area:
+    description: Business area identifier.
+    default: "<unit>_<team>_<use_case>"
+  lakehouse_catalog:
+    default: bdp4_prod_lh
+  ml_env_tag:
+    default: ${bundle.target}
+  ml_catalog:
+    default: bdp4_prod_ml_${var.ml_env_tag}
+  ml_schema:
+    default: <data_schema>
+  fs_catalog:
+    default: bdp4_${var.ml_env_tag}_ml_feature_store
+  fs_schema:
+    default: ml_hi_feature_store #ml_hcc_feature_store
+  framework-path:
+    default: /Workspace/deploy/system/bupa_ml_framework/prod/files
+  hi_feature_store_base_path:
+    default: /Workspace/deploy/system/bupa_hi_feature_store/prod/files/src
+  warehouse_id:
+    description: SQL warehouse ID
+    default: 2a51e916a2f8c68e
+  azure_tenant_id:
+    description: Azure tenant ID.
+    default: fee9c112-179f-46e3-ab98-f8d58602cf19
+  user_prefix:
+    description: Prefix used to isolate development tables by user.
+    default: ${workspace.current_user.short_name}
+  schedule_pause_status:
+    default: PAUSED
+  job_permissions:
+    type: complex
+    default:
+    - level: CAN_MANAGE
+      group_name: RES-CLD-BDP4-PRD-MLOPS-ADMIN
+    # - level: CAN_MANAGE
+    # group_name: <Your-AAD-Group>
+  tags:
+    type: complex
+    default:
+      Application: Sherlock - BDP4
+      MLOps: ML Model Inference
+      Stream: Big Data Platform
+      BU: <unit>
+      business_keywords: <business_keyword_1>|<business_keyword_2>|<business_keyword_3>
+      team: <team>
+      subteam: <subteam>
+      use_case: <use_case>
+sync:
+  exclude:
+    - "tests/*"
+    - "azure-*.yml"
