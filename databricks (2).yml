@@ -1,0 +1,66 @@
+bundle:
+  name: ml-hi-customer-right-fit-cover
+include:
+  - ./resources/databricks-targets.yml
+  - ./resources/ml_clusters.yml
+  - ./resources/system_settings/*.yml
+#   - ./resources/jobs/*.yml
+#   - ./resources/models/*.yml
+variables:
+  
+  # Feature Store specific settings
+  fs_name:
+    default: hi
+  fs_schema:
+    default: ml_${var.fs_name}_feature_store
+
+  tags:
+    type: complex
+    default:
+      Application: Sherlock - BDP4
+      MLOps: Feature Store
+      Stream: Big Data Platform
+      BU: HI
+      business_keywords: HI|
+      team: N/A
+      subteam: N/A
+
+  # Default job permissions - can be overridden per target in job_config.yml
+  job_permissions:
+    type: complex
+    default:
+    - level: CAN_MANAGE
+      group_name: RES-CLD-BDP4-PRD-MLOPS-ADMIN
+    - level: CAN_VIEW
+      group_name: RES-CLD-BDP4-PRD-HI-HPCI-DataScientist
+
+  # Adjust to what group you sit in (or override)
+  cluster_name:
+    default: edp-prod-cluster-tech-biact-datalabs-dp-shared
+  
+  # The bdp4_env_tag and ml_env_tag variables are used to set other variables such as catalogs and paths
+  # Set these in the target definitions in databricks-targets.yml and most other things will adjust accordingly
+  bdp4_env_tag:
+    default: ${bundle.target}
+  ml_env_tag:
+    default: ${bundle.target}
+
+  #  These should mostly be derived from the above tags
+  bdp4_system_catalog:
+    default: bdp4_${var.bdp4_env_tag}_lh
+  fs_catalog:
+    default: bdp4_${var.ml_env_tag}_ml_feature_store
+  framework-path:
+    default: /Workspace/deploy/system/bupa_ml_framework/${var.bdp4_env_tag}/files
+  feature_store_base_path:
+    default: ${workspace.file_path}/src
+  user_config_prefix:
+    default: ""
+  user_prefix:
+    default: ${workspace.current_user.short_name}
+  
+
+sync:
+  exclude:
+    - "tests/*"
+    - "azure-*.yml"

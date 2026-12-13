@@ -1,0 +1,114 @@
+{
+    "model_name": "hi_churn",
+    "model_description": "Propensity to churn HI policy over next 90 days",
+    "ni_modeType": "Insights Table",
+    "version":"1.0",
+    "code_entry_points": {
+            "prep": [],
+            "train": [],
+            "evaluate": [],
+            "test": [],
+            "score": ["score/score_churn.py"]
+    },
+    "extra_args": {
+        "train": {},
+        "score": {}
+    },
+    "model_outputs": {
+        "access_labels": ["HI", "HCM", "CFO"],
+        "context_default": "Member",
+        "entity_type": ["policy"],
+        "type_default": "",
+        "sub_type_default": "",
+        "sensitivity_default": "Non-sensitive",
+        "risk_level_default": "Very Low",
+        "usage_permission_default": "",
+        "masking_type_default": "Unmasked",
+        "attributes": [
+            {
+            "attribute_name": "p0",
+            "data_type": "double",
+            "context": "Member",
+            "type": "Commercial",
+            "sub_type": "",
+            "sensitivity": "Non-sensitive",
+            "risk_level": "Low",
+            "usage_permission": "",
+            "masking_type": "Unmasked"
+            },
+            {
+            "attribute_name": "p1",
+            "data_type": "double",
+            "context": "Member",
+            "type": "Commercial",
+            "sub_type": "",
+            "sensitivity": "Non-sensitive",
+            "risk_level": "Low",
+            "usage_permission": "",
+            "masking_type": "Unmasked"
+            },
+            {
+            "attribute_name": "prediction",
+            "data_type": "int",
+            "context": "Member",
+            "type": "Commercial",
+            "sub_type": "",
+            "sensitivity": "Non-sensitive",
+            "risk_level": "Low",
+            "usage_permission": "",
+            "masking_type": "Unmasked"
+            },
+            {
+            "attribute_name": "decile_20",
+            "data_type": "int",
+            "context": "Member",
+            "type": "Commercial",
+            "sub_type": "",
+            "sensitivity": "Non-sensitive",
+            "risk_level": "Low",
+            "usage_permission": "",
+            "masking_type": "Unmasked"
+            },
+            {
+            "attribute_name": "p1_uncalibrated",
+            "data_type": "double",
+            "context": "Member",
+            "type": "Commercial",
+            "sub_type": "",
+            "sensitivity": "Non-sensitive",
+            "risk_level": "Low",
+            "usage_permission": "",
+            "masking_type": "Unmasked"
+            },
+            {
+            "attribute_name": "prediction_uncalibrated",
+            "data_type": "int",
+            "context": "Member",
+            "type": "Commercial",
+            "sub_type": "",
+            "sensitivity": "Non-sensitive",
+            "risk_level": "Low",
+            "usage_permission": "",
+            "masking_type": "Unmasked"
+            },
+            {
+            "attribute_name": "decile_20_uncalibrated",
+            "data_type": "int",
+            "context": "Member",
+            "type": "Commercial",
+            "sub_type": "",
+            "sensitivity": "Non-sensitive",
+            "risk_level": "Low",
+            "usage_permission": "",
+            "masking_type": "Unmasked"
+            }
+        ]
+    },
+    "schedules": {
+            "prep_cron": "",
+            "train_cron": "",
+            "evaluate_cron": "",
+            "test_cron": "",
+            "score_cron": "0 0 7 ? * SUN"
+    }
+}

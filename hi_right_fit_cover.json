@@ -1,0 +1,102 @@
+{
+  "model_name": "hi_right_fit_cover",
+  "model_description": "Right Fit Cover propensity model to identify policies with a cover change need in the next 90 days based on HI product holding, customer profile and behavioural data.",
+  "ni_modeType": "Insights Table",
+  "version": "1.0",
+
+  "code_entry_points": {
+    "prep": [],
+    "train": [
+      "prep/create_training_data_rfc.py",
+      "train/train_model_rfc.py"
+    ],
+    "evaluate": [
+      "evaluate/validate_candidate_rfc.py"
+    ],
+    "test": [],
+    "score": [
+      "prep/create_scoring_data_rfc.py",
+      "score/score_model_rfc.py"
+    ]
+  },
+
+  "extra_args": {
+    "train": {
+      "training_table_name": "",
+      "validation_table_name": "",
+      "test_table_name": ""
+    },
+    "score": {}
+  },
+
+  "model_outputs": {
+    "access_labels": [
+      "HI"
+    ],
+    "context_default": "Member",
+    "entity_type": [
+      "policy"
+    ],
+    "type_default": "",
+    "sub_type_default": "",
+    "sensitivity_default": "Non-sensitive",
+    "risk_level_default": "Very Low",
+    "usage_permission_default": "",
+    "masking_type_default": "Unmasked",
+
+    "attributes": [
+      {
+        "attribute_name": "p0",
+        "data_type": "double",
+        "context": "Member",
+        "type": "Commercial",
+        "sub_type": "",
+        "sensitivity": "Non-sensitive",
+        "risk_level": "Low",
+        "usage_permission": "",
+        "masking_type": "Unmasked"
+      },
+      {
+        "attribute_name": "p1",
+        "data_type": "double",
+        "context": "Member",
+        "type": "Commercial",
+        "sub_type": "",
+        "sensitivity": "Non-sensitive",
+        "risk_level": "Low",
+        "usage_permission": "",
+        "masking_type": "Unmasked"
+      },
+      {
+        "attribute_name": "prediction",
+        "data_type": "int",
+        "context": "Member",
+        "type": "Commercial",
+        "sub_type": "",
+        "sensitivity": "Non-sensitive",
+        "risk_level": "Low",
+        "usage_permission": "",
+        "masking_type": "Unmasked"
+      },
+      {
+        "attribute_name": "decile_20",
+        "data_type": "int",
+        "context": "Member",
+        "type": "Commercial",
+        "sub_type": "",
+        "sensitivity": "Non-sensitive",
+        "risk_level": "Low",
+        "usage_permission": "",
+        "masking_type": "Unmasked"
+      }
+    ]
+  },
+
+  "schedules": {
+    "prep_cron": "",
+    "train_cron": "",
+    "evaluate_cron": "",
+    "test_cron": "",
+    "score_cron": ""
+  }
+}
