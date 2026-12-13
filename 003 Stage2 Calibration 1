@@ -1,0 +1,79 @@
+{
+  "stage1_run_id": "ee3243e5d1ef42fe8e985945c85bc831",
+  "stage1_version": 1,
+  "logged_model_uri": "models:/m-514e078f73ab4b67af9970bd863c8aa6",
+  "registered_name": "bdp4_prod_ml_build.hi_customer_right_fit_cover_data.hi_right_fit_cover_uncalibrated",
+  "source_table": "bdp4_prod_ml_build.hi_customer_right_fit_cover_data.rfc_training_20261119034822_test_3_NS_v2",
+  "expected_features": 140,
+  "expected_policies": 182888,
+  "expected_rows": 1993534,
+  "expected_positives": 63070,
+  "negative_sampling_rate": 0.4,
+  "batch_count": 20,
+  "random_seed": 42
+}
+Verified Stage 1 models:/bdp4_prod_ml_build.hi_customer_right_fit_cover_data.hi_right_fit_cover_uncalibrated/1
+Manifest bdp4_prod_ml_build.hi_customer_right_fit_cover_data.rfc_training_20261119034822_unique_policy_manifest
+
+{
+  "rows": 1993534,
+  "policies": 182888,
+  "policy_months": 1993534,
+  "invalid": 0,
+  "rate": 0.031637283337028616,
+  "first": "2025-01-31 23:59:00",
+  "last": "2025-12-31 23:59:00"
+}
+  month   rows  positives  observed_rate
+2025-01 164771       6352       0.038550
+2025-02 165177       6420       0.038867
+2025-03 165342       5462       0.033035
+2025-04 165474       5410       0.032694
+2025-05 165488       5251       0.031730
+2025-06 165705       5021       0.030301
+2025-07 166187       4756       0.028618
+2025-08 166469       4394       0.026395
+2025-09 166850       4467       0.026773
+2025-10 167174       4744       0.028378
+2025-11 167335       5058       0.030227
+2025-12 167562       5735       0.034226
+
+Validation 1/20 | 98,050 rows
+Validation 2/20 | 100,756 rows
+Validation 3/20 | 99,244 rows
+Validation 4/20 | 99,505 rows
+Validation 5/20 | 98,912 rows
+Validation 6/20 | 97,666 rows
+Validation 7/20 | 99,723 rows
+Validation 8/20 | 99,939 rows
+Validation 9/20 | 100,664 rows
+Validation 10/20 | 100,199 rows
+Validation 11/20 | 99,878 rows
+Validation 12/20 | 99,645 rows
+Validation 13/20 | 99,137 rows
+Validation 14/20 | 98,939 rows
+Validation 15/20 | 101,284 rows
+Validation 16/20 | 98,431 rows
+Validation 17/20 | 101,149 rows
+Validation 18/20 | 99,865 rows
+Validation 19/20 | 100,444 rows
+Validation 20/20 | 100,104 rows
+Scoring time: 6.52 minutes
+
+  month   rows  positives  observed_rate  mean_probability  calibration_gap
+2025-01 164771       6352       0.038550          0.173264         0.134713
+2025-02 165177       6420       0.038867          0.143278         0.104411
+2025-03 165342       5462       0.033035          0.117968         0.084933
+2025-04 165474       5410       0.032694          0.120988         0.088294
+2025-05 165488       5251       0.031730          0.117529         0.085799
+2025-06 165705       5021       0.030301          0.117362         0.087061
+2025-07 166187       4756       0.028618          0.117619         0.089001
+2025-08 166469       4394       0.026395          0.112535         0.086140
+2025-09 166850       4467       0.026773          0.110797         0.084024
+2025-10 167174       4744       0.028378          0.119672         0.091294
+2025-11 167335       5058       0.030227          0.141769         0.111543
+2025-12 167562       5735       0.034226          0.194179         0.159953
+Validation rows: 1,993,534
+Observed rate: 3.163728%
+Mean Stage 1 probability: 13.226296%
+PASS | Validation scores reconciled. No calibrator fitted.
