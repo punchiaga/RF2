@@ -1,0 +1,27 @@
+"""Verify Stage 2 session state following laptop restart.
+
+Purpose:
+    Identify which calibration objects remain available in memory
+    and avoid unnecessary rescoring or recalibration.
+"""
+
+required_objects = [
+    "CAL_CONFIG",
+    "stage1",
+    "feature_schema",
+    "manifest_table",
+    "validation",
+    "monthly_source",
+    "calibration_scores",
+    "monthly_report",
+    "population_basis",
+    "oof_predictions",
+    "candidate_metrics",
+    "fold_metrics",
+    "comparison_run_id",
+]
+
+# Check whether each object exists in the current Python session.
+for name in required_objects:
+    status = "AVAILABLE" if name in globals() else "MISSING"
+    print(f"{name:<25} {status}")
