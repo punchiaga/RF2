@@ -52,3 +52,115 @@ Artifact name: rfc_final_prediction_pipeline_calibrated
 Registered model: bdp4_prod_ml_build.hi_customer_right_fit_cover_data.hi_right_fit_cover_calibrated
 Run status: FINISHED
 Packaging metrics: {'reload_max_error': 0.0, 'spark_max_error': 0.0}
+
+
+# DBTITLE 1,13B. Register and verify the calibrated RFC model in Unity Catalog
+"""Register the approved Stage 2 model using the BupaML lifecycle utility.
+
+Inputs:
+    Verified packaging run, calibrated model location, model artifact
+    name and reference predictions from Section 12.
+
+Outputs:
+    Registered Unity Catalog model version and verified model URI.
+
+Checks:
+    Confirm the registration source, registered model identity and
+    prediction consistency against the approved calibration pipeline.
+
+    Registration does not assign or modify any model aliases.
+"""
+
+from BupaML import BupaModel
+from BupaML.ml.utils import register_model_by_run_id
+
+# Resolve the existing RFC metadata using the MLOps configuration.
+registration_model = BupaModel(
+    config_location=dbutils.widgets.getAll().get(
+        "config_location", "../../config"
+    ),
+    model_name="hi_right_fit_cover",
+    catalog=CAL_CONFIG.registered_name.split(".")[0],
+)
+
+# Preserve the approved calibrated model suffix while retaining
+# the central RFC business metadata managed by BupaML.
+registration_model.model_location = calibrated_model_name
+
+# Prevent registration against an unexpected model location.
+if calibrated_model_name == CAL_CONFIG.registered_name:
+    raise ValueError(
+        "Calibrated and uncalibrated model locations must differ."
+    )
+
+# Confirm that both packaging verification checks have passed.
+for metric in ("reload_max_error", "spark_max_error"):
+    error = package_run.data.metrics.get(metric, np.inf)
+
+    if not np.isfinite(error) or not 0 <= error <= 1e-12:
+        raise ValueError(
+            f"Registration blocked. Invalid {metric}: {error}"
+        )
+
+# Verify that the BupaML run-based URI resolves to the exact
+# logged model that passed the Section 12 inference checks.
+registration_source = (
+    f"runs:/{package_run_id}/{logged_candidate.name}"
+)
+
+source_info = mlflow.models.get_model_info(registration_source)
+
+if getattr(source_info, "model_id", None) != candidate_model_id:
+    raise ValueError(
+        "Registration source does not resolve to the verified candidate."
+    )
+
+# Register the calibrated model and apply standard BupaML metadata.
+registered_calibrated_version = register_model_by_run_id(
+    bupamodel=registration_model,
+    run_id=package_run_id,
+    artifact_path=logged_candidate.name,
+    user_prefix=None,
+)
+
+# Retain the immutable model version for downstream scoring.
+registered_calibrated_uri = (
+    f"models:/{registered_calibrated_version.name}/"
+    f"{registered_calibrated_version.version}"
+)
+
+print("Registered calibrated URI:", registered_calibrated_uri)
+
+# Confirm that Unity Catalog retained the approved model identity.
+if registered_calibrated_version.name != calibrated_model_name:
+    raise ValueError("Unexpected registered model name.")
+
+if registered_calibrated_version.run_id != package_run_id:
+    raise ValueError("Registered model lineage mismatch.")
+
+# Reload the exact registered version to validate deployment integrity.
+registered_calibrated_model = mlflow.pyfunc.load_model(
+    registered_calibrated_uri
+)
+
+registered_predictions = registered_calibrated_model.predict(sample)
+
+# Ensure registration has preserved both class probabilities.
+np.testing.assert_allclose(
+    registered_predictions,
+    expected_pairs,
+    rtol=0,
+    atol=1e-12,
+    equal_nan=False,
+)
+
+# Report the final registered model verification results.
+registration_max_error = float(
+    np.max(np.abs(registered_predictions - expected_pairs))
+)
+
+print("Registration verification: PASSED")
+print("Model name:", registered_calibrated_version.name)
+print("Model version:", registered_calibrated_version.version)
+print("Source run ID:", package_run_id)
+print("Maximum prediction error:", registration_max_error)
