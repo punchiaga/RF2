@@ -1,0 +1,69 @@
+# """
+# Diagnose input type compatibility with the frozen RFC champion.
+
+# This diagnostic:
+# 1. Retrieves the model's expected input schema.
+# 2. Collects a small sample of historical snapshots.
+# 3. Applies the existing schema-alignment function.
+# 4. Compares input types before and after conversion.
+
+# No model fitting or prediction is performed.
+# """
+
+# # ---------------------------------------------------------------------------
+# # 1. Retrieve the model input contract
+# # ---------------------------------------------------------------------------
+
+# feature_schema = frozen_model.metadata.get_input_schema()
+# feature_columns = feature_schema.input_names()
+
+# # ---------------------------------------------------------------------------
+# # 2. Collect a small sample of historical snapshots
+# # ---------------------------------------------------------------------------
+
+# sample_pdf = (
+#     calibration_snapshot_df
+#     .select(*feature_columns)
+#     .limit(100)
+#     .toPandas()
+# )
+
+# # ---------------------------------------------------------------------------
+# # 3. Apply the existing input preparation
+# # ---------------------------------------------------------------------------
+
+# prepared_pdf = prepare_model_input(sample_pdf)
+
+# # ---------------------------------------------------------------------------
+# # 4. Compare actual and expected feature types
+# # ---------------------------------------------------------------------------
+
+# schema_diagnostics = []
+
+# for col_spec in feature_schema.inputs:
+#     column = col_spec.name
+
+#     schema_diagnostics.append({
+#         "feature": column,
+#         "expected_type": str(col_spec.type),
+#         "original_dtype": str(sample_pdf[column].dtype),
+#         "prepared_dtype": str(prepared_pdf[column].dtype),
+#     })
+
+# diagnostic_df = pd.DataFrame(schema_diagnostics)
+
+# # ---------------------------------------------------------------------------
+# # 5. Report numeric schema mismatches
+# # ---------------------------------------------------------------------------
+
+# # Avoid Databricks display() on an empty Pandas DataFrame.
+# print("Numeric schema mismatches:", len(numeric_mismatches))
+
+# if numeric_mismatches.empty:
+#     print("PASS: All numeric features match the expected float64 type.")
+# else:
+#     display(numeric_mismatches)
+
+# # ---------------------------------------------------------------------------
+# # 6. Inspect the feature previously rejected by MLflow
+# # ---------------------------------------------------------------------------
