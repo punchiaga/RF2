@@ -36,3 +36,240 @@ print("=" * 80)
 
 print(inspect.signature(write_scores))
 print(inspect.getsource(write_scores))
+
+
+
+================================================================================
+BupaML distributed scoring
+================================================================================
+(bupamodel: BupaML.ml.BupaModel.BupaModel, df: pyspark.sql.dataframe.DataFrame, batch_process_id: str, batch_process_dttm: str, id_column: str, model_alias: str | None = None, model_version: str | None = None, result_type: pyspark.sql.types.DataType | str | None = None) -> pyspark.sql.dataframe.DataFrame
+def score_with_udf(bupamodel: BupaModel,
+                   df: DataFrame,    # Spark DataFrame
+                   batch_process_id: str,
+                   batch_process_dttm: str,
+                   id_column: str,
+                   model_alias: str | None = None, 
+                   model_version: str | None = None,
+                   result_type: pyspark.sql.types.DataType | str | None = None
+                   ) -> DataFrame:
+    """
+    Score a Spark DataFrame using a UDF created from an MLflow model.
+    
+    You need to provide a model alias OR a model version, can't be both
+    """
+
+    # Make sure we haven't been provided both alias and version (and at least one)
+    if (model_alias is not None) and (model_version is not None):
+        raise ValueError("Provide either model_alias or model_version, not both.")
+
+    resolved_alias = None
+    resolved_version = None
+
+    if (model_alias is None) and (model_version is None):
+        _logger.info("No model alias or version provided; defaulting to alias 'champion'.")
+        resolved_alias = "champion"
+    elif model_alias is not None:
+        if isinstance(model_alias, str) and model_alias.startswith("@"):
+            raise ValueError("model_alias should not include '@' (pass 'champion', not '@champion').")
+        resolved_alias = str(model_alias).strip()
+    else:
+        # explicit version path
+        resolved_version = str(model_version).strip()
+        if not resolved_version.isdigit():
+            raise ValueError(f"Invalid model_version '{model_version}'; expected a numeric version string.")
+
+    # Check that effective_dttm is in the source df as in mandatory
+    if "effective_dttm" not in df.columns:
+        raise ValueError("Expected column 'effective_dttm' not found in input DataFrame.")
+    if id_column not in df.columns:
+        raise ValueError(f"Expected ID column '{id_column}' not found in input DataFrame.")
+    
+    # timeseries_column to always be effective_dttm
+    timeseries_column = "effective_dttm"
+
+
+    _logger.debug("Starting score_with_udf()")
+
+    uc_model_name = f"{bupamodel.catalog}.{bupamodel.model_output_schema}.{bupamodel.model_name}"
+
+    client = MlflowClient()
+    if resolved_alias is not None:
+        # Resolve alias -> version
+        try:
+            mv = client.get_model_version_by_alias(uc_model_name, resolved_alias)
+        except Exception as e:
+            raise RuntimeError(f"Alias '{resolved_alias}' not found for model '{uc_model_name}': {e}")
+        resolved_version = mv.version
+        model_uri = f"models:/{uc_model_name}@{resolved_alias}"
+        _logger.info(f"Using alias '{resolved_alias}' -> resolved version {resolved_version}")
+    else:
+        # Version path; validate existence for clearer failures
+        try:
+            mv = client.get_model_version(name=uc_model_name, version=resolved_version)
+        except Exception as e:
+            raise RuntimeError(f"Version '{resolved_version}' not available for model '{uc_model_name}': {e}")
+        model_uri = f"models:/{uc_model_name}/{resolved_version}"
+        _logger.info(f"Using explicit version {resolved_version} (current stage: {mv.current_stage})")
+
+    _logger.info(f"Model URI: {model_uri}")
+
+    _logger.debug("Creating Spark UDF with model...")
+    predict_udf = mlflow.pyfunc.spark_udf(
+        spark,
+        model_uri=model_uri,
+        result_type=result_type,
+        env_manager="local",
+    )
+    _logger.debug("UDF loaded.")
+    
+
+    # Check for duplicate input rows BEFORE prediction
+    key_cols = [id_column, timeseries_column]
+
+    # Always allow through enc_id if present
+    if "enc_id" in df.columns:
+        key_cols.append("enc_id")
+        _logger.debug("enc_id column found, adding to primary key columns")
+
+    _logger.info(f"Checking for duplicates in input data on columns: {key_cols}")
+    dup_input = df.groupBy(key_cols).count().where("count > 1")
+    if dup_input.count() > 0:
+        print("Found duplicates in input data")
+
+    else:
+        print("No duplicates found in input before prediction.")
+
+    # print("Enforcing schema...")
+    # TODO: check this with a spark DF
+    #scoring_pdf = enforce_schema(scoring_pdf, model)
+
+    _logger.info("Performing predictions...")
+    predictions_df = df\
+        .withColumn("prediction", predict_udf(struct(*df.columns)))
+
+    # Check for duplicates AFTER prediction
+    # print(f"Checking for duplicates in predictions on columns: {key_cols}")
+    # dup_output = predictions.groupby(key_cols).size().reset_index(name="count")
+    # dup_output = dup_output[dup_output["count"] > 1]
+    # if not dup_output.empty:
+    #     print(f"Found {len(dup_output)} duplicate key combinations after prediction:")
+    #     print(dup_output.head(10).to_string(index=False))
+    # else:
+    #     print("No duplicates found after prediction.")
+
+    # Select just the score columns, adding model version to the final output
+    predictions_df = predictions_df.select(key_cols + ["prediction"])\
+        .withColumn("model_version", lit(resolved_version))
+
+    _logger.debug(f"Final prediction DataFrame columns: {list(predictions_df.columns)}")
+    _logger.debug(f"Spark DataFrame schema: {predictions_df.printSchema()}")
+
+    _logger.info("score_with_udf() completed.\n")
+    return predictions_df
+
+================================================================================
+BupaML scoring output persistence
+================================================================================
+(bupamodel: BupaML.ml.BupaModel.BupaModel, df: pyspark.sql.dataframe.DataFrame, batch_process_id: str, batch_process_dttm: str, catalog: str, id_column: str | list[str]) -> str
+def write_scores(bupamodel: BupaModel,
+                 df: DataFrame,
+                 batch_process_id: str,
+                 batch_process_dttm: str,
+                 catalog: str,
+                 id_column: str | list[str]
+    ) -> str:
+    """
+    Writes model scores table and updates metadata in Unity Catalog.
+
+    Parameters:
+        bupamodel          - BupaModel object
+        df                 - Dataframe to be written to ADLS
+        catalog            - Catalog name
+        batch_process_id   - Batch process id
+        batch_process_dttm - Batch process datetime (if not provided, current datetime is used)
+        id_column          - Name of the ID column, or list of column names for a composite primary key
+                             (e.g., "entity_id", "record_id", or ["person_id", "plan_id"]).
+                             Used as primary key(s) in the feature store table alongside effective_dttm.
+    """
+
+    _logger.info("Starting write_scores()")
+
+    # Normalise id_column to a list for uniform handling (backwards compatible with str)
+    id_columns = [id_column] if isinstance(id_column, str) else list(id_column)
+
+    # Check that effective_dttm is in the source df as in mandatory
+    if "effective_dttm" not in df.columns:
+        raise ValueError("Expected column 'effective_dttm' not found in input DataFrame.")
+
+    # timeseries_column to always be effective_dttm
+    timeseries_column = "effective_dttm"
+
+    # NB: if `df` already has the columns batch_process_id and batch_process_dttm, then params in this function will be ignored
+    df = add_batch_cols(df, batch_process_id, batch_process_dttm)
+
+    full_table_name = f"{catalog}.{bupamodel.model_output_schema}.{bupamodel.cleaned_model_name}_scores"
+    _logger.info(f"Target Feature Store table: {full_table_name}")
+
+    fe = FeatureEngineeringClient()
+    table_exists = spark.catalog.tableExists(full_table_name)
+    _logger.debug(f"Table exists: {table_exists}")
+
+    _logger.debug(f"Columns before reordering: {df.columns}")
+    cols = fix_col_order(df.columns, primary_keys=id_columns, timeseries_column=timeseries_column)
+    df = df.select(cols)
+    _logger.debug(f"Columns after reordering: {df.columns}")
+
+    # Check the output columns match the model schema from model.json
+    meta_columns = bupamodel.get_output_cols()
+    _logger.debug(f"Expected output columns: {meta_columns}")
+    _excluded_cols = set(id_columns + [timeseries_column, "batch_process_id", "batch_process_dttm", "model_version", "enc_id"])
+    df_columns = [(cname, ctype) for cname, ctype in df.dtypes if cname not in _excluded_cols]
+    _logger.debug(f"Dataframe columns: {df_columns}")
+    if set(meta_columns) != set(df_columns):
+        _logger.error("Datatype mismatch between model output columns and dataframe columns")
+        raise QualityError(f"Datatype mismatch between model output columns and dataframe columns.  Expected {meta_columns}, got {df_columns}", full_table_name)
+
+    # TODO: this requires which model alias, should be able to get from the dataframe (model_version column)
+    # Check the types are the same in MLFlow model schema and the dataframe
+    # model_schema = get_model_schema_from_uri(f"models:/{bupamodel.model_location}/{model_alias}", return_type="spark")
+
+    if not table_exists:
+        _logger.info(f"Creating new Feature Store table with columns {df.columns}")
+
+        fe.create_table(
+            name=full_table_name,
+            primary_keys=id_columns + [timeseries_column],
+            timestamp_keys=timeseries_column,
+            df=df,
+            description=f"Scores for model: {bupamodel.model_name} - includes predictions and metadata."
+        )
+        _logger.debug("Feature Store table created.")
+
+        # Update UC Metadata
+        update_table_metadata(full_table_name, bupamodel.description, bupamodel.get_meta_tags())
+
+    else:
+        _logger.info("Appending new data to Feature Store table.")
+
+        existing_table = spark.table(full_table_name)
+        if check_batch_id(existing_table, batch_process_id):
+            raise QualityError("Batch process ID already exists, incremental updates to a batch are not supported", full_table_name)
+
+        key_cols = id_columns + [timeseries_column]
+        dup_count = check_pk_uniqueness(df, existing_table, key_cols)
+        if dup_count > 0:
+            raise QualityError(
+                f"Found {dup_count} row(s) with ({', '.join(key_cols)}) combinations that already exist in the target table. "
+                "This measure stops altering previous runs.",
+                full_table_name
+            )
+
+        fe.write_table(
+            name=full_table_name,
+            df=df,
+            mode="merge"
+        )
+        _logger.info("Data successfully appended.")
+
+    _logger.info("write_scores() complete.\n")
+    return full_table_name
