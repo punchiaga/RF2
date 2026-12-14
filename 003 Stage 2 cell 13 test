@@ -45,3 +45,10 @@ print("Artifact name:", logged_candidate.name)
 print("Registered model:", calibrated_model_name)
 print("Run status:", package_run.info.status)
 print("Packaging metrics:", package_run.data.metrics)
+
+Candidate URI: models:/m-b1e071cb36b44540a98cc9c5514e5d7b
+Packaging run ID: f81198b164a0402f972db63da60415cf
+Artifact name: rfc_final_prediction_pipeline_calibrated
+Registered model: bdp4_prod_ml_build.hi_customer_right_fit_cover_data.hi_right_fit_cover_calibrated
+Run status: FINISHED
+Packaging metrics: {'reload_max_error': 0.0, 'spark_max_error': 0.0}
