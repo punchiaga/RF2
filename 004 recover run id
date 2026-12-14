@@ -1,0 +1,81 @@
+# DBTITLE 1,Restore and validate the existing Stage 2 comparison run
+
+"""Recover the original Stage 2 MLflow comparison run after session recovery.
+
+Purpose:
+    Preserve the existing calibration evidence and avoid creating
+    duplicate MLflow comparison runs.
+
+Inputs:
+    Previously recorded Stage 2 comparison run ID.
+    Frozen Stage 1 configuration.
+    Recomputed calibration candidate metrics.
+
+Outputs:
+    Verified comparison_run_id for subsequent diagnostic logging.
+
+Checks:
+    Confirm successful run completion, Stage 1 model lineage and
+    consistency between persisted and recomputed calibration metrics.
+"""
+
+import mlflow
+import numpy as np
+
+# Restore the original comparison run created in Section 7.
+comparison_run_id = "a1419780c3c549f8bd289bc5401e9488"
+
+# Retrieve the persisted run without reopening or modifying it.
+comparison_run = mlflow.get_run(comparison_run_id)
+
+# Confirm that the previous comparison completed successfully.
+if comparison_run.info.status != "FINISHED":
+    raise RuntimeError(
+        f"Unexpected run status: {comparison_run.info.status}"
+    )
+
+# Confirm that the comparison belongs to the same frozen Stage 1 model.
+expected_tags = {
+    "stage1_run_id": CAL_CONFIG.stage1_run_id,
+    "stage1_uri": CAL_CONFIG.stage1_uri,
+    "population": "validation",
+}
+
+for tag_name, expected_value in expected_tags.items():
+    actual_value = comparison_run.data.tags.get(tag_name)
+
+    if actual_value != expected_value:
+        raise ValueError(
+            f"MLflow lineage mismatch for {tag_name}. "
+            f"Expected {expected_value}, found {actual_value}."
+        )
+
+# Reconcile the recomputed candidate metrics with the original
+# MLflow evidence before appending further diagnostic artifacts.
+for row in candidate_metrics.itertuples():
+
+    for metric_name in ("brier", "log_loss", "calibration_gap"):
+
+        metric_key = f"{row.method}_{metric_name}"
+
+        logged_value = comparison_run.data.metrics.get(metric_key)
+        current_value = float(getattr(row, metric_name))
+
+        if logged_value is None or not np.isclose(
+            logged_value,
+            current_value,
+            rtol=1e-6,
+            atol=1e-8,
+        ):
+            raise ValueError(
+                f"Metric mismatch for {metric_key}. "
+                f"Logged={logged_value}, current={current_value}."
+            )
+
+# Report the verified run identity for operational traceability.
+print("Stage 2 MLflow comparison recovery: PASS")
+print("Run ID:", comparison_run_id)
+print("Run name:", comparison_run.info.run_name)
+print("Run status:", comparison_run.info.status)
+print("Stage 1 lineage validation: PASS")
+print("Calibration metric reconciliation: PASS")
