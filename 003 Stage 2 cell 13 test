@@ -164,3 +164,11 @@ print("Model name:", registered_calibrated_version.name)
 print("Model version:", registered_calibrated_version.version)
 print("Source run ID:", package_run_id)
 print("Maximum prediction error:", registration_max_error)
+
+
+WARNING:urllib3.connectionpool:Connection pool is full, discarding connection: bmbstdragrshct106.blob.core.windows.net. Connection pool size: 10
+Registration verification: PASSED
+Model name: bdp4_prod_ml_build.hi_customer_right_fit_cover_data.hi_right_fit_cover_calibrated
+Model version: 1
+Source run ID: f81198b164a0402f972db63da60415cf
+Maximum prediction error: 0.0
