@@ -1,0 +1,38 @@
+# DBTITLE 1,Inspect BupaML distributed scoring and persistence utilities
+"""Review the MLOps scoring contract before implementing RFC scoring.
+
+Purpose:
+    Establish how BupaML performs distributed model inference,
+    resolves registered models and persists prediction outputs.
+
+Inputs:
+    BupaML package installed in the current Databricks environment.
+
+Outputs:
+    Function signatures and implementations for scoring and persistence.
+
+Checks:
+    This diagnostic does not execute inference, modify registered
+    models or write prediction records.
+"""
+
+import inspect
+
+from BupaML.ml.score import score_with_udf
+from BupaML.ml.utils import write_scores
+
+# Review distributed inference and supported prediction result types.
+print("=" * 80)
+print("BupaML distributed scoring")
+print("=" * 80)
+
+print(inspect.signature(score_with_udf))
+print(inspect.getsource(score_with_udf))
+
+# Review output naming, mandatory metadata and persistence behaviour.
+print("=" * 80)
+print("BupaML scoring output persistence")
+print("=" * 80)
+
+print(inspect.signature(write_scores))
+print(inspect.getsource(write_scores))
