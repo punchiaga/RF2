@@ -1,3 +1,25 @@
 🔗 View Logged Model at: https://adb-3128851484971204.4.azuredatabricks.net/ml/experiments/1940469059097329/models/m-b1e071cb36b44540a98cc9c5514e5d7b?o=3128851484971204
 /local_disk0/.ephemeral_nfs/envs/pythonEnv-49184df5-e06e-4ea6-91d5-ceb69c59ab6d/lib/python3.11/site-packages/mlflow/pyfunc/__init__.py:3364: UserWarning: An input example was not provided when logging the model. To ensure the model signature functions correctly, specify the `input_example` parameter. See https://mlflow.org/docs/latest/model/signatures.html#model-input-example for more details about the benefits of using input_example.
   color_warning(
+
+# DBTITLE 1,Inspect BupaML model registration implementation
+"""Verify compatibility with RFC calibrated model registration.
+
+Purpose:
+    Review the MLOps registration utility before registering the
+    independently packaged Stage 2 model.
+
+Checks:
+    Confirm model URI resolution, registered model naming,
+    version creation and alias management behaviour.
+"""
+
+import inspect
+
+from BupaML.ml.utils import register_model_by_run_id
+
+# Review the supported registration parameters.
+print(inspect.signature(register_model_by_run_id))
+
+# Inspect how the utility resolves and registers MLflow models.
+print(inspect.getsource(register_model_by_run_id))
