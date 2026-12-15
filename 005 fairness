@@ -14,3 +14,33 @@ model = SimpleNamespace(
 # Confirm the model identity before loading the registered version.
 print("Model location:", model.model_location)
 print("Use case:", model.use_case_name)
+
+
+from types import SimpleNamespace
+
+# Direct configuration for standalone fairness testing.
+settings = {
+    "stage1_version": "1",
+    "gender_column": "contributor_gender",
+    "scoring_batches": "10",
+}
+
+# Define the registered RFC model identity.
+model = SimpleNamespace(
+    model_location=(
+        "bdp4_prod_ml_build."
+        "hi_customer_right_fit_cover_data."
+        "hi_right_fit_cover"
+    ),
+    use_case_name="Right_Fit_Cover",
+)
+
+# Use the enriched Test population containing contributor gender.
+table = (
+    "bdp4_prod_ml_build."
+    "hi_customer_right_fit_cover_data."
+    "rfc_fairness_test_v2"
+)
+
+print("Fairness source:", table)
+print("Model location:", model.model_location)
