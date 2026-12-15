@@ -421,4 +421,11 @@ def plot_all_categories(
     # Otherwise return dictionary of figures
     return figures
 
-The two fairness signatures are enough for the reports. For the training logger, can you share the result of from BupaML.loganalytics import framework_logger; print(type(framework_logger), hasattr(framework_logger, 'info'))? If it’s a function, please include inspect.signature(framework_logger).
+The two fairness signatures are enough for the reports. For the training logger, can you share the result of 
+from BupaML.loganalytics import framework_logger; print(type(framework_logger), hasattr(framework_logger, 'info'))? If it’s a function, please include inspect.signature(framework_logger).
+
+
+<class 'function'> False
+<Signature (name: str, log_level: str = 'INFO') -> logging.Logger>
+
+
