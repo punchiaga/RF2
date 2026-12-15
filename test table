@@ -1,1 +1,423 @@
 bdp4_prod_ml_build.hi_customer_right_fit_cover_data.rfc_fairness_test_v2
+
+
+================================================================================
+FUNCTION: generate_fairness_report
+SIGNATURE: (results_df: pandas.core.frame.DataFrame, sensitive_features: list[str]) -> BupaML.ml.fairness.FairnessReport
+
+SOURCE CODE:
+def generate_fairness_report(
+    results_df: pd.DataFrame,
+    sensitive_features: list[str]
+) -> FairnessReport:
+    """
+    Generate comprehensive fairness metrics report.
+    
+    Required DataFrame Columns
+    --------------------------
+    - y_true: Ground truth labels (binary: 0 or 1)
+    - y_pred: Binary predictions (0 or 1). Convert probabilities to binary before calling this function.
+    - model_name: Model identifier
+    - model_version: Model version
+    - batch_process_id: Source batch process identifier (stored as primary_batch_process_id)
+    - use_case: Use case identifier
+    - Sensitive feature columns as specified in sensitive_features parameter
+    
+    Parameters
+    ----------
+    results_df : pd.DataFrame
+        DataFrame with required columns (see above). Must contain <= 1,000,000 rows.
+    sensitive_features : list of str
+        List of column names representing sensitive attributes to evaluate fairness across.
+        Example: ['age_group', 'sex', 'race']
+    
+    Returns
+    -------
+    FairnessReport
+        Named tuple with three attributes:
+        - detailed: DataFrame with per-group metrics (includes metadata columns)
+        - aggregate: DataFrame with aggregate fairness metrics (includes metadata columns)
+        - metadata: Dictionary with evaluation metadata
+    
+    Example
+    -------
+    >>> # Prepare DataFrame with required columns
+    >>> my_df['model_name'] = 'credit_model'
+    >>> my_df['model_version'] = 'v2.1'
+    >>> my_df['batch_process_id'] = 'eval_20260226'
+    >>> my_df['use_case'] = 'credit_risk'
+    >>> 
+    >>> # Convert probabilities to binary predictions (if needed)
+    >>> my_df['y_pred'] = (my_df['prediction_prob'] >= 0.5).astype(int)
+    >>> 
+    >>> # Sample if needed (before calling function)
+    >>> if len(my_df) > 1_000_000:
+    ...     my_df = my_df.sample(n=1_000_000, random_state=42)
+    >>> 
+    >>> report = generate_fairness_report(
+    ...     results_df=my_df,
+    ...     sensitive_features=['age_group', 'sex']
+    ... )
+    >>> detailed_metrics = report.detailed
+    >>> aggregate_metrics = report.aggregate
+    >>>
+    >>> # Optionally save to Unity Catalog
+    >>> save_fairness_report(report, 'catalog.schema.detailed', 'catalog.schema.aggregate')
+    """
+    # Validate inputs
+    if not sensitive_features:
+        raise ValueError("sensitive_features list cannot be empty")
+    
+    if len(results_df) == 0:
+        raise ValueError("results_df cannot be empty")
+    
+    # Validate row count
+    row_count = len(results_df)
+    if row_count > MAX_ROWS:
+        raise ValueError(
+            f"DataFrame has {row_count:,} rows, which exceeds the maximum of {MAX_ROWS:,}. "
+            "Please sample your data before calling this function:\n"
+            f"  df = df.sample(n={MAX_ROWS:,}, random_state=42)"
+        )
+    
+    # Validate required columns
+    required_metadata_cols = ['y_true', 'y_pred', 'model_name', 'model_version', 
+                              'batch_process_id', 'use_case']
+    missing_cols = [col for col in required_metadata_cols if col not in results_df.columns]
+    if missing_cols:
+        raise ValueError(f"Missing required columns: {missing_cols}")
+    
+    # Validate sensitive feature columns exist
+    missing_sensitive = [col for col in sensitive_features if col not in results_df.columns]
+    if missing_sensitive:
+        raise ValueError(f"Sensitive feature columns not found: {missing_sensitive}")
+    
+    # Extract metadata (assume consistent across DataFrame)
+    model_name = results_df['model_name'].iloc[0]
+    model_version = results_df['model_version'].iloc[0]
+    primary_batch_process_id = results_df['batch_process_id'].iloc[0]
+    use_case = results_df['use_case'].iloc[0]
+    
+    # Validate metadata is not null
+    if pd.isna(model_name) or pd.isna(model_version) or pd.isna(primary_batch_process_id) or pd.isna(use_case):
+        raise ValueError("Metadata columns (model_name, model_version, batch_process_id, use_case) cannot contain NaN values")
+    
+    # Generate evaluation identifiers
+    evaluation_process_id = str(uuid.uuid4())
+    evaluation_dttm = datetime.now()
+    
+    _logger.info(
+        f"Starting fairness evaluation for model '{model_name}' v{model_version}, "
+        f"evaluation_process_id={evaluation_process_id}"
+    )
+    
+    # Create working copy
+    working_df = results_df.copy()
+    
+    # Validate that both y_true and y_pred are binary
+    if not _is_binary(working_df['y_true'].values):
+        unique_vals = working_df['y_true'].dropna().unique()
+        raise ValueError(
+            f"y_true column must contain binary values (0 or 1), but found: {unique_vals}"
+        )
+    
+    if not _is_binary(working_df['y_pred'].values):
+        unique_vals = working_df['y_pred'].dropna().unique()
+        raise ValueError(
+            f"y_pred column must contain binary values (0 or 1), but found: {unique_vals}. "
+            "If you have probabilities, convert them to binary predictions before calling this function:\n"
+            "  df['y_pred'] = (df['prediction_prob'] >= 0.5).astype(int)"
+        )
+    
+    # Drop NaN values in relevant columns (fairlearn requirement)
+    relevant_cols = ['y_true', 'y_pred'] + sensitive_features
+    rows_before = len(working_df)
+    clean_df = working_df[relevant_cols].dropna().reset_index(drop=True)
+    rows_after = len(clean_df)
+    
+    # Ensure we have data left after cleaning
+    if rows_after == 0:
+        raise ValueError(
+            "No data remaining after dropping NaN values. "
+            f"All {rows_before} rows contained NaN in required columns: {relevant_cols}"
+        )
+    
+    # Warn about data loss
+    if rows_before > rows_after:
+        pct_dropped = (rows_before - rows_after) / rows_before * 100
+        _logger.warning(
+            f"Dropped {rows_before - rows_after} rows ({pct_dropped:.2f}%) due to missing values. "
+            f"Original: {rows_before}, Clean: {rows_after}"
+        )
+    
+    # Prepare arrays for fairlearn
+    y_true = clean_df['y_true'].to_numpy()
+    y_pred = clean_df['y_pred'].to_numpy()
+    
+    # Generate detailed metrics
+    detailed_metrics = _generate_detailed_metrics(
+        y_true, y_pred, clean_df, sensitive_features, 
+        model_name, model_version, evaluation_process_id, evaluation_dttm,
+        str(primary_batch_process_id), use_case
+    )
+    
+    # Generate aggregate fairness metrics
+    aggregate_metrics = _generate_aggregate_metrics(
+        y_true, y_pred, clean_df, sensitive_features,
+        model_name, model_version, evaluation_process_id, evaluation_dttm,
+        str(primary_batch_process_id), use_case
+    )
+    
+    # Create evaluation metadata
+    eval_metadata = {
+        'model_name': model_name,
+        'model_version': model_version,
+        'use_case': use_case,
+        'evaluation_process_id': evaluation_process_id,
+        'evaluation_dttm': evaluation_dttm,
+        'primary_batch_process_id': str(primary_batch_process_id),
+        'total_samples': rows_after,
+        'samples_dropped': rows_before - rows_after,
+    }
+    
+    _logger.info(
+        f"Fairness evaluation complete. {rows_after} samples evaluated across "
+        f"{len(sensitive_features)} sensitive features."
+    )
+    
+    return FairnessReport(
+        detailed=detailed_metrics,
+        aggregate=aggregate_metrics,
+        metadata=eval_metadata
+    )
+
+
+================================================================================
+FUNCTION: plot_all_categories
+SIGNATURE: (detailed_df: pandas.core.frame.DataFrame, aggregate_df: pandas.core.frame.DataFrame | None = None, metrics: list[str] | None = None, min_group_size: int = 30, output_file: str | None = None) -> dict[str, plotly.graph_objs._figure.Figure] | None
+
+SOURCE CODE:
+def plot_all_categories(
+    detailed_df: pd.DataFrame,
+    aggregate_df: pd.DataFrame | None = None,
+    metrics: list[str] | None = None,
+    min_group_size: int = 30,
+    output_file: str | None = None
+) -> dict[str, go.Figure] | None:
+    """
+    Generate fairness grid reports for all protected attributes.
+    
+    Creates a plot_metrics_grid for each sensitive feature category found in the detailed DataFrame.
+    Can either return a dictionary of figures or save all to a single HTML file.
+    
+    Parameters
+    ----------
+    detailed_df : pd.DataFrame
+        The detailed metrics DataFrame from FairnessReport.detailed
+    aggregate_df : pd.DataFrame, optional
+        The aggregate metrics DataFrame from FairnessReport.aggregate.
+        If provided and output_file is specified, adds summary table at top of HTML.
+    metrics : list of str, optional
+        List of metrics to plot. If None, uses ['actual_positive_rate', 'selection_rate', 'tpr', 'fpr']
+    min_group_size : int, default=30
+        Minimum group size threshold for warnings
+    output_file : str, optional
+        If provided, saves all charts to a single HTML file with this name.
+        If None, returns a dictionary of figures.
+    
+    Returns
+    -------
+    dict[str, go.Figure] or None
+        Dictionary mapping category names to figures if output_file is None,
+        otherwise returns None after saving to file.
+    
+    Example
+    -------
+    >>> # Return dictionary of figures
+    >>> figures = plot_all_categories(report.detailed)
+    >>> for category, fig in figures.items():
+    ...     fig.write_html(f'{category}_report.html')
+    
+    >>> # Or save all to one HTML file with aggregate summary
+    >>> plot_all_categories(
+    ...     report.detailed,
+    ...     aggregate_df=report.aggregate,
+    ...     output_file='all_fairness_reports.html'
+    ... )
+    """
+    # Get all categories except 'overall'
+    categories = detailed_df[detailed_df['category'] != 'overall']['category'].unique().tolist()
+    
+    if len(categories) == 0:
+        raise ValueError("No categories found in detailed_df (excluding 'overall')")
+    
+    # Generate a figure for each category
+    figures = {}
+    for category in categories:
+        fig = plot_metrics_grid(
+            detailed_df=detailed_df,
+            category=category,
+            metrics=metrics,
+            min_group_size=min_group_size
+        )
+        figures[category] = fig
+    
+    # If output file specified, combine all into one HTML
+    if output_file:
+        html_parts = []
+        
+        # Add a simple header
+        html_parts.append("""
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Fairness Reports - All Protected Attributes</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background-color: #f5f5f5; }
+        h1 { color: #333; text-align: center; }
+        .aggregate-table {
+            background-color: white;
+            margin: 20px auto;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            max-width: 800px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #3498db;
+            color: white;
+            font-weight: bold;
+        }
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        .chart-container { 
+            background-color: white; 
+            margin: 20px 0; 
+            padding: 20px; 
+            border-radius: 8px; 
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .category-title { 
+            color: #2c3e50; 
+            margin-top: 0;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Fairness Analysis - All Protected Attributes</h1>
+""")
+        
+        # Add aggregate table if provided
+        if aggregate_df is not None and not aggregate_df.empty:
+            # Extract metadata from first row
+            first_row = aggregate_df.iloc[0]
+            model_name = first_row.get('model_name', 'N/A')
+            model_version = first_row.get('model_version', 'N/A')
+            use_case = first_row.get('use_case', 'N/A')
+            evaluation_process_id = first_row.get('evaluation_process_id', 'N/A')
+            primary_batch_process_id = first_row.get('primary_batch_process_id', 'N/A')
+            evaluation_dttm = first_row.get('evaluation_dttm', 'N/A')
+            
+            # Format evaluation datetime
+            if hasattr(evaluation_dttm, 'strftime'):
+                evaluation_dttm_str = evaluation_dttm.strftime('%Y-%m-%d %H:%M:%S')
+            elif hasattr(evaluation_dttm, 'isoformat'):
+                evaluation_dttm_str = evaluation_dttm.isoformat()
+            else:
+                evaluation_dttm_str = str(evaluation_dttm)
+            
+            html_parts.append(f"""
+    <div class="aggregate-table">
+        <h2 style="margin-top: 0; color: #2c3e50;">Aggregate Fairness Summary</h2>
+        <div style="margin-bottom: 15px; padding: 10px; background-color: #f8f9fa; border-radius: 4px; font-size: 0.9em;">
+            <strong>Model:</strong> {model_name} (v{model_version}) &nbsp;|&nbsp; 
+            <strong>Use Case:</strong> {use_case}<br>
+            <strong>Evaluation ID:</strong> {evaluation_process_id} &nbsp;|&nbsp; 
+            <strong>Source Batch ID:</strong> {primary_batch_process_id} &nbsp;|&nbsp; 
+            <strong>Evaluation Date:</strong> {evaluation_dttm_str}
+        </div>
+        <div style="margin-bottom: 15px; padding: 8px; background-color: #e8f4f8; border-left: 4px solid #3498db; font-size: 0.85em; color: #2c3e50;">
+            <em>Note: Please refer to the use case team for specific details on how the decision boundary was selected when running this report. Different decision boundaries can result in different fairness metric outputs for the same model.</em>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Category</th>
+                    <th>Demographic Parity Diff</th>
+                    <th>Equal Opportunity Diff</th>
+                    <th>Equalized Odds Diff</th>
+                </tr>
+            </thead>
+            <tbody>
+""")
+            
+            # Add row for each category
+            for _, row in aggregate_df.iterrows():
+                category = row['category']
+                dem_parity_diff = f"{row['demographic_parity_difference']:.2f}" if pd.notna(row['demographic_parity_difference']) else 'N/A'
+                equal_opp_diff = f"{row['equal_opportunity_difference']:.2f}" if pd.notna(row['equal_opportunity_difference']) else 'N/A'
+                eq_odds_diff = f"{row['equalized_odds_difference']:.2f}" if pd.notna(row['equalized_odds_difference']) else 'N/A'
+                
+                html_parts.append(f"""
+                <tr>
+                    <td><strong>{category.replace('_', ' ').title()}</strong></td>
+                    <td>{dem_parity_diff}</td>
+                    <td>{equal_opp_diff}</td>
+                    <td>{eq_odds_diff}</td>
+                </tr>
+""")
+            
+            html_parts.append("""
+            </tbody>
+        </table>
+    </div>
+""")
+        
+        # Add each figure
+        for i, (category, fig) in enumerate(figures.items()):
+            # Get HTML for this figure
+            # First figure includes plotly.js, rest don't
+            include_plotlyjs = 'cdn' if i == 0 else False
+            fig_html = fig.to_html(
+                include_plotlyjs=include_plotlyjs,
+                full_html=False,
+                div_id=f'chart_{category}'
+            )
+            
+            html_parts.append(f"""
+    <div class="chart-container">
+        <h2 class="category-title">Protected Attribute: {category.replace('_', ' ').title()}</h2>
+        {fig_html}
+    </div>
+""")
+        
+        html_parts.append("""
+</body>
+</html>
+""")
+        
+        # Write combined HTML
+        with open(output_file, 'w', encoding='utf-8') as f:
+            f.writelines(html_parts)
+        
+        print(f"✓ Saved all {len(categories)} fairness reports to: {output_file}")
+        return None
+    
+    # Otherwise return dictionary of figures
+    return figures
+
