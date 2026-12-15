@@ -1,0 +1,16 @@
+from types import SimpleNamespace
+
+# Supply RFC metadata directly for standalone fairness testing.
+# Restore BupaModel configuration before repository deployment.
+model = SimpleNamespace(
+    model_location=(
+        "bdp4_prod_ml_build."
+        "hi_customer_right_fit_cover_data."
+        "hi_right_fit_cover"
+    ),
+    use_case_name="Right_Fit_Cover",
+)
+
+# Confirm the model identity before loading the registered version.
+print("Model location:", model.model_location)
+print("Use case:", model.use_case_name)
