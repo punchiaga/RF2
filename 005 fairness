@@ -44,3 +44,10 @@ table = (
 
 print("Fairness source:", table)
 print("Model location:", model.model_location)
+
+# Use the original Stage 1 training batch for standalone testing.
+batch = "20261119034822"
+
+# Confirm the registered training run completed successfully.
+if run.info.status != "FINISHED":
+    raise ValueError(f"Stage 1 run status: {run.info.status}")
